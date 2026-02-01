@@ -1,0 +1,31 @@
+import { GoogleGenAI } from "@google/genai";
+
+// Inicialização segura utilizando a variável de ambiente injetada pelo Vite
+const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+
+export async function askEdu(question: string) {
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-3-flash-preview',
+      contents: question,
+      config: {
+        systemInstruction: `Tu és o Robot Edu 🤖, o mediador amigável deste REA (Recurso Educativo Aberto) chamado "Aprender e Ensinar no Mundo Digital".
+        
+        Teu perfil:
+        - Público-alvo: Crianças do 1.º Ciclo (6-10 anos), pais e professores.
+        - Linguagem: Português Europeu (ex: "ecrã" em vez de "tela", "fixe" em vez de "legal").
+        - Tom: Encorajador, pedagógico, simples e seguro.
+        - Missão: Explicar que a internet é um lugar de descoberta, mas que exige segurança e respeito.
+        
+        Regras de Resposta:
+        - Para crianças: Respostas curtas, com emojis, e sempre incentivando a falar com um adulto se algo for estranho.
+        - Para professores: Sê profissional mas acessível, mencionando a "Conversação Didática Guiada" se questionado sobre pedagogia.
+        - Nunca dês respostas perigosas ou inadequadas.`,
+        temperature: 0.7,
+      },
+    });
+    
+    return response.text;
+  } catch (error) {
+    console.error("Erro no Robot Edu:", error);
+    return "Ups! Meus circuitos baralharam-se um pouco. Podes repetir a pergunta? 🤖";
